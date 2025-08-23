@@ -5,10 +5,16 @@ import { useSelector } from 'react-redux';
 // Add this component to any page where you need to debug auth
 const AuthDebugger = () => {
   const { user, isAuthenticated, loading } = useSelector(state => state.auth);
+  const { djangoJobs = [] } = useSelector(state => state.job);
   
   const hasCookies = document.cookie
     .split(';')
     .some(c => c.trim().startsWith('token='));
+    
+  const apiStatus = {
+    auth: isAuthenticated ? 'Connected' : 'Disconnected',
+    django: djangoJobs.length > 0 ? 'Connected' : 'No data'
+  };
   
   const styles = {
     container: {
@@ -75,6 +81,20 @@ const AuthDebugger = () => {
         <span>Loading:</span>
         <span style={loading ? styles.yellow : styles.green}>
           {loading ? 'true' : 'false'}
+        </span>
+      </div>
+      
+      <div style={styles.row}>
+        <span>API Status:</span>
+        <span style={apiStatus.auth === 'Connected' ? styles.green : styles.red}>
+          {apiStatus.auth}
+        </span>
+      </div>
+      
+      <div style={styles.row}>
+        <span>Django API:</span>
+        <span style={apiStatus.django === 'Connected' ? styles.green : styles.yellow}>
+          {apiStatus.django}
         </span>
       </div>
     </div>

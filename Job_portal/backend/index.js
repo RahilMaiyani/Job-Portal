@@ -15,17 +15,32 @@ const port=process.env.PORT || 8000; // Use PORT from environment variables or d
 app.use(express.json())
 app.use(cookie_parser())
 app.use(express.urlencoded({extended:true}))
+// Simpler CORS configuration to avoid path-to-regexp issues
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://127.0.0.1:5173'], // Allow React frontend from both localhost and 127.0.0.1
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], // Allow all common methods
-  credentials: true,              // Allow cookies/auth headers
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
-  exposedHeaders: ['set-cookie']
+  origin: 'http://localhost:5173',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  credentials: true,
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin']
 }));
 
 // Log all requests for debugging
 app.use((req, res, next) => {
   console.log(`📝 ${req.method} ${req.path} - Origin: ${req.headers.origin || 'unknown'}`);
+  
+  // Capture the original send method
+  const originalSend = res.send;
+  
+  // Override to log errors
+  res.send = function(body) {
+    const statusCode = res.statusCode;
+    if (statusCode >= 400) {
+      console.log(`❌ Error ${statusCode} for ${req.method} ${req.path}:`, 
+        typeof body === 'object' ? JSON.stringify(body) : body);
+    }
+    // Call the original method
+    return originalSend.call(this, body);
+  };
+  
   next();
 });
 

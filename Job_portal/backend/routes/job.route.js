@@ -12,10 +12,10 @@ import {
 const router = express.Router();
 
 router.route("/post").post(isAuthenticated, postJob);
-router.route("/get").get(isAuthenticated, getAllJobs);
+router.route("/get").get(getAllJobs); // Removed authentication for public job listings
 router.route("/getadminjobs").get(isAuthenticated, getAdminJobs);
 router.route("/get/:id").get(isAuthenticated, getJobById);
-router.route("/django-jobs").get(isAuthenticated, getDjangoJobs);
+router.route("/django-jobs").get(getDjangoJobs); // Removed authentication for public Django jobs
 router.route("/extract-job-data/:jobId").post(isAuthenticated, extractAndUpdateJobData);
 
 export default router;

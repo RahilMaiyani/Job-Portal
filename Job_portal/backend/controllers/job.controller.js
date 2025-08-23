@@ -208,6 +208,14 @@ export const getAllJobs = async (req, res) => {
   }
 };
 export const getDjangoJobs=async(req,res)=>{
+  // Remove direct CORS handling from controller (handled by middleware)
+  // This prevents path-to-regexp errors with URLs in the headers
+  
+  // Handle preflight OPTIONS request
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+  
   try {
     console.log(`[getDjangoJobs] Function started at ${new Date().toISOString()}`);
     console.log(`[getDjangoJobs] Query parameters:`, req.query);
@@ -299,7 +307,8 @@ export const getDjangoJobs=async(req,res)=>{
     console.log(`[getDjangoJobs] Calculated API page_no: ${apiPageNo}, with skip offset: ${apiSkip}`);
     
     // If we don't have enough jobs, fetch from Django API
-    const djangoEndPoint = process.env.DJANGO_END_POINT;
+    // Use explicit 127.0.0.1 (IPv4) instead of localhost which can default to IPv6 (::1)
+    const djangoEndPoint = process.env.DJANGO_END_POINT || "http://127.0.0.1:5000/api";
     console.log(`[getDjangoJobs] Django API endpoint: ${djangoEndPoint}`);
     console.log(`[getDjangoJobs] Making API request to ${djangoEndPoint}/paginated_jobs/ with params:`, {
       page_no: apiPageNo, 
@@ -310,9 +319,15 @@ export const getDjangoJobs=async(req,res)=>{
     let djangoJobs = [];
     
     try {
-      response = await axios.post(`${djangoEndPoint}/paginated_jobs/`,{
+      // Use a timeout to avoid hanging if the Django server is not responding
+      response = await axios.post(`${djangoEndPoint}/paginated_jobs/`, {
         page_no: apiPageNo,
         page_size: page_size + apiSkip
+      }, {
+        timeout: 5000, // 5 second timeout
+        headers: {
+          'Content-Type': 'application/json'
+        }
       });
       
       console.log(`[getDjangoJobs] API response status: ${response.status}`);

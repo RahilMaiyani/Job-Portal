@@ -18,10 +18,18 @@ export const useGetDjangoJobs = (pageNo = 1, pageSize = 6) => {
                 const url = `${JOB_API_END_POINT}/django-jobs?page_no=${pageNo}&page_size=${pageSize}`;
                 console.log("Fetching Django jobs from:", url);
                 
-                const res = await axios.get(
-                    url,
-                    { withCredentials: true }
-                );
+                console.log("Making request to:", url);
+                
+                // Simplified request without credentials for public endpoints
+                const res = await axios.get(url, {
+                    // Don't send credentials for public endpoints
+                    withCredentials: false,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    timeout: 10000
+                });
                 
                 console.log("Django jobs fetched:", res.data);
                 if (res.data.success) {
@@ -61,7 +69,23 @@ export const useGetDjangoJobs = (pageNo = 1, pageSize = 6) => {
                 }
             } catch (error) {
                 console.error("Error fetching Django jobs:", error);
-                setError(error.message || "Failed to fetch Django jobs");
+                
+                // Log detailed error information for debugging
+                if (error.response) {
+                    // The request was made and the server responded with a status code outside of 2xx
+                    console.error("Response data:", error.response.data);
+                    console.error("Response status:", error.response.status);
+                    console.error("Response headers:", error.response.headers);
+                    setError(`Server error: ${error.response.status} - ${error.response.data?.message || 'Unknown error'}`);
+                } else if (error.request) {
+                    // The request was made but no response was received
+                    console.error("No response received:", error.request);
+                    setError("No response from server. Please check if the backend is running.");
+                } else {
+                    // Something happened in setting up the request
+                    console.error("Request setup error:", error.message);
+                    setError(`Error: ${error.message}`);
+                }
                 
                 // Set empty array on error
                 dispatch(setDjangoJobs([]));
@@ -70,7 +94,8 @@ export const useGetDjangoJobs = (pageNo = 1, pageSize = 6) => {
                     currentPage: 1,
                     pageSize: pageSize,
                     totalPages: 1,
-                    totalJobs: 0
+                    totalJobs: 0,
+                    error: error.message
                 }));
             } finally {
                 setIsLoading(false);

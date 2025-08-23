@@ -124,7 +124,7 @@ const Job = ({ job }) => {
 
   return (
     <div className="p-4 md:p-6 rounded-xl shadow-lg bg-white border border-gray-100 max-w-full break-words h-[26rem] flex flex-col">
-      <AuthDebugger />
+      {/* <AuthDebugger /> */}
       {/* Top Row */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <p className="text-sm text-gray-500">{formatJobDate(job?.createdAt)}</p>
