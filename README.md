@@ -406,10 +406,3 @@ JP/
 - Use descriptive variable and function names
 - Add comments for complex logic
 
-## 🤝 Contributors
-
-- [Your Team Members]
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
